@@ -1,0 +1,14 @@
+# Entornos virtuales
+.venv/
+venv/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+
+# Cachés
+.pytest_cache/
+.mypy_cache/
+
+# Configuración de editores
+.idea/
