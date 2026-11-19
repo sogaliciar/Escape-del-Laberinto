@@ -253,7 +253,7 @@ class LevelScene:
             return
         if s.try_player_move(direction):
             if s.status == LevelSession.PLAYING:
-                self.msg = f"Turno {s.turn}: te moviste a {s.player.pos}. Aún sin IA para el enemigo."
+                self.msg = f"Turno {s.turn}: te moviste a {s.player.pos}. " + ("El mago te persigue con A*." if s.level.number == 1 else "IA del enemigo pendiente.")
             elif s.status == LevelSession.CAPTURED:
                 self.msg = f"¡{s.enemy.name} te atrapó!"
             else:
