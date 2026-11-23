@@ -57,7 +57,7 @@ def decision_alfa_beta(board, jugador, enemigo):
       mejor_destino=destino
   return mejor_destino
 
-class MiniMaxAgents:
+class MiniMaxAgent:
   def __init__(self, level):
     self.level=level
 
