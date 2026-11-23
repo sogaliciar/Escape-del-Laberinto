@@ -38,7 +38,7 @@ class StillAgent(EnemyAgent):
 # Registro de agentes por nivel
 AGENTS = {
     1: AStarAgent,
-    2: StillAgent,
+    2: MiniMaxAgent,
     3: StillAgent,
 }
 
