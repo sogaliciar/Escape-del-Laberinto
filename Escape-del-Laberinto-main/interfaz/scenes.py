@@ -182,6 +182,7 @@ class SelectScene:
 class LevelScene:
     EXIT_KIND = {"farm": "bridge", "mine": "mine", "beach": "boat"}
     EXIT_TIME = {"bridge": 1.6, "mine": 1.8, "boat": 3.0}
+    ENEMY_TURN_DELAY = 0.4
 
     def __init__(self, game, index):
         self.game = game
@@ -198,6 +199,8 @@ class LevelScene:
         self.exit_anim = None
         self.over_t = 0.0
         self.msg = "Tu turno: muévete con las flechas o WASD."
+        self.enemy_waiting = False
+        self.enemy_wait_remaining = 0.0
         th = self.theme
         self.pause_menu = ButtonColumn([Button("Continuar", (320, 258, 320, 58), th, 30),
                                         Button("Reiniciar juego", (320, 336, 320, 58), th, 30),
@@ -249,15 +252,33 @@ class LevelScene:
 
     def move(self, direction):
         s = self.session
-        if s.player.is_moving():
+
+        # Evitar movimientos durante las animaciones
+        if (s.player.is_moving()
+                or s.enemy.is_moving()
+                or self.enemy_waiting
+                or s.enemy_turn_pending):
             return
+
         if s.try_player_move(direction):
+
             if s.status == LevelSession.PLAYING:
-                self.msg = f"Turno {s.turn}: te moviste a {s.player.pos}. " + ("El mago te persigue con A*." if s.level.number == 1 else "IA del enemigo pendiente.")
+
+                # Programar la espera del enemigo
+                self.enemy_waiting = True
+                self.enemy_wait_remaining = self.ENEMY_TURN_DELAY
+
+                self.msg = (
+                    f"Turno {s.turn}: jugador en {s.player.pos}. "
+                    "El mago está preparando su movimiento."
+                )
+
             elif s.status == LevelSession.CAPTURED:
                 self.msg = f"¡{s.enemy.name} te atrapó!"
+
             else:
                 self.msg = "¡Llegaste a la salida!"
+
         else:
             self.msg = "Ahí hay un obstáculo o el borde del mapa."
 
@@ -269,6 +290,21 @@ class LevelScene:
         s = self.session
         s.player.update(dt)
         s.enemy.update(dt)
+                # Esperar a que termine la animación del jugador
+        if self.enemy_waiting and not s.player.is_moving():
+
+            self.enemy_wait_remaining -= dt
+
+            # Ejecutar al enemigo cuando termine la espera
+            if self.enemy_wait_remaining <= 0:
+
+                self.enemy_waiting = False
+                s.play_enemy_turn()
+
+                if s.status == LevelSession.CAPTURED:
+                    self.msg = f"¡{s.enemy.name} te atrapó!"
+                else:
+                    self.msg = "Turno del enemigo completado. Tu turno."
         if s.status == LevelSession.CAPTURED:
             self.over_t += dt
         if s.status == LevelSession.WON and not self.exit_anim and not s.player.is_moving():
