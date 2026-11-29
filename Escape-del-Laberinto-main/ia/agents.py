@@ -13,6 +13,9 @@ Nivel 3: Patrullaje y lógica proposicional.
 # Importar el agente A*
 from .astar import AStarAgent
 
+# Importar agente Minimax
+from .minimax import MiniMaxAgent
+
 
 class EnemyAgent:
 

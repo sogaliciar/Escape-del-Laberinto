@@ -10,7 +10,7 @@ def utilidad_term(board, jugador, enemigo, restantes):
 
 def evaluacion_est(board, jugador, enemigo):
   distancia_sal=board.manhattan(jugador, board.exit)
-  disctancia_cap=board.manhattan(enemigo, jugador)
+  distancia_cap=board.manhattan(enemigo, jugador)
   return distancia_sal-2*distancia_cap
 
 def max_valor_ab(board, jugador, enemigo, restantes, alfa, beta):
