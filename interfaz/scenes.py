@@ -26,6 +26,18 @@ def _soft_circle(screen, color, pos, radius, alpha):
     screen.blit(s, (pos[0] - radius, pos[1] - radius))
 
 
+# Fila (en píxeles nativos) donde empieza la borda del casco en boat_sprite().
+BOAT_RAIL = 13
+SEAT_DX, SEAT_DY = 6, -9       # posición del aventurero respecto al barco (cadera a la altura de la borda)
+
+
+def draw_hero_in_boat(screen, boat, hero_img, bx, by, dy=0):
+    """Dibuja al aventurero sentado dentro del barco: el casco tapa sus piernas."""
+    screen.blit(hero_img, (bx + SEAT_DX, by + SEAT_DY + dy))
+    rail = BOAT_RAIL * SCALE
+    screen.blit(boat, (bx, by + rail), (0, rail, boat.get_width(), boat.get_height() - rail))
+
+
 def draw_bubble(screen, text, pos, tail="down", px=20):
     """Globo de diálogo con borde. pos = punto al que apunta la colita."""
     w, h = ui.text_size(text, px)
@@ -93,7 +105,7 @@ class MenuScene:
             pygame.draw.rect(screen, INK, (rx - 4, 0, 8, sign.y + 6))
             pygame.draw.rect(screen, (196, 150, 96), (rx - 2, 0, 4, sign.y + 6))
         draw_panel(screen, sign, "menu")
-        draw_text(screen, "TRES LABERINTOS", 60, GOLD, (WIDTH // 2, sign.y + 84), "center", outline=True)
+        draw_text(screen, "HARVEST & HAUNTS", 60, GOLD, (WIDTH // 2, sign.y + 84), "center", outline=True)
         draw_text(screen, "Escapa de la granja a la playa", 24, CREAM, (WIDTH // 2, sign.y + 150), "center")
         self.menu.draw(screen)
         draw_text(screen, "Flechas o ratón: elegir    Enter: aceptar", 20, CREAM, (WIDTH // 2, 652), "center")
@@ -103,8 +115,7 @@ class MenuScene:
 # Elegir aventurero
 # ======================================================================
 class SelectScene:
-    CARDS = [("f", pygame.Rect(130, 146, 330, 386)), ("m", pygame.Rect(500, 146, 330, 386))]
-    BLURB = {"f": ["Sombrero de paja,", "curiosa y valiente."], "m": ["Gorra verde,", "ágil y decidido."]}
+    CARDS = [("f", pygame.Rect(130, 156, 330, 346)), ("m", pygame.Rect(500, 156, 330, 346))]
 
     def __init__(self, game):
         self.game = game
@@ -170,8 +181,6 @@ class SelectScene:
             screen.blit(sh, (r.centerx - 60, r.y + 236))
             screen.blit(img, (r.centerx - img.get_width() // 2, r.y + 52 - bob))
             draw_text(screen, HEROES[style], 30, GOLD if active else CREAM, (r.centerx, r.y + 292), "center", outline=active)
-            for j, line in enumerate(self.BLURB[style]):
-                draw_text(screen, line, 20, CREAM, (r.centerx, r.y + 328 + j * 24), "center")
         for i, b in enumerate(self.buttons):
             b.draw(screen, i == self.bidx)
 
@@ -180,6 +189,10 @@ class SelectScene:
 # Nivel
 # ======================================================================
 class LevelScene:
+    MSG_PLAYER = "Tu turno."
+    MSG_WALL = "Ahí hay un obstáculo o el borde del mapa."
+    ENEMY_TURN = {"mage": "Turno del mago.", "skeleton": "Turno del esqueleto.",
+                  "merman": "Turno del hombre pez."}
     EXIT_KIND = {"farm": "bridge", "mine": "mine", "beach": "boat"}
     EXIT_TIME = {"bridge": 1.6, "mine": 1.8, "boat": 3.0}
     ENEMY_TURN_DELAY = 0.4
@@ -198,7 +211,7 @@ class LevelScene:
         self.paused = False
         self.exit_anim = None
         self.over_t = 0.0
-        self.msg = "Tu turno: muévete con las flechas o WASD."
+        self.msg = self.MSG_PLAYER
         self.enemy_waiting = False
         self.enemy_wait_remaining = 0.0
         th = self.theme
@@ -268,19 +281,10 @@ class LevelScene:
                 self.enemy_waiting = True
                 self.enemy_wait_remaining = self.ENEMY_TURN_DELAY
 
-                self.msg = (
-                    f"Turno {s.turn}: jugador en {s.player.pos}. "
-                    "El mago está preparando su movimiento."
-                )
-
-            elif s.status == LevelSession.CAPTURED:
-                self.msg = f"¡{s.enemy.name} te atrapó!"
-
-            else:
-                self.msg = "¡Llegaste a la salida!"
+                self.msg = self.ENEMY_TURN[self.level.enemy_kind]
 
         else:
-            self.msg = "Ahí hay un obstáculo o el borde del mapa."
+            self.msg = self.MSG_WALL
 
     # --- lógica visual --------------------------------------------------
     def update(self, dt):
@@ -301,19 +305,18 @@ class LevelScene:
                 self.enemy_waiting = False
                 s.play_enemy_turn()
 
-                if s.status == LevelSession.CAPTURED:
-                    self.msg = f"¡{s.enemy.name} te atrapó!"
-                else:
-                    self.msg = "Turno del enemigo completado. Tu turno."
+                if s.status == LevelSession.PLAYING:
+                    self.msg = self.MSG_PLAYER
         if s.status == LevelSession.CAPTURED:
             self.over_t += dt
         if s.status == LevelSession.WON and not self.exit_anim and not s.player.is_moving():
             kind = self.EXIT_KIND[self.theme]
             self.exit_anim = {"kind": kind, "t": 0.0, "dur": self.EXIT_TIME[kind]}
-        if self.exit_anim:
-            self.exit_anim["t"] += dt
+        if self.exit_anim and not self.exit_anim.get("done"):
+            self.exit_anim["t"] = min(self.exit_anim["t"] + dt, self.exit_anim["dur"])
             if self.exit_anim["t"] >= self.exit_anim["dur"]:
-                self.exit_anim = None
+                # se conserva el último cuadro de la salida durante la transición
+                self.exit_anim["done"] = True
                 self.game.level_won(self.index, s.turn)
 
     # --- dibujo ---------------------------------------------------------
@@ -428,15 +431,13 @@ class LevelScene:
             t = a["t"]
             bx, by = self._boat_offset()
             hop = min(1.0, t / 0.6)
-            seat = (bx + 18, by - 4)                              # asiento dentro del barco
+            seat = (bx + SEAT_DX, by + SEAT_DY)
             start = (ex, ey - FEET)
             x = start[0] + (seat[0] - start[0]) * hop
             y = start[1] + (seat[1] - start[1]) * hop - math.sin(math.pi * hop) * 26
             img = sp.hero("right", walk if hop < 1 else 0)
-            if hop >= 1:                        # sentado: solo se ve de la cintura para arriba
-                screen.blit(img, (x, y), (0, 0, img.get_width(), 52))
-                # la borda delantera del barco tapa las piernas
-                screen.blit(self.art.boat, (bx, by), (0, 14 * SCALE, self.art.boat.get_width(), 10 * SCALE))
+            if hop >= 1:                        # sentado dentro del barco
+                draw_hero_in_boat(screen, self.art.boat, img, bx, by)
             else:
                 screen.blit(img, (x, y))
 
@@ -702,12 +703,11 @@ class VictoryScene:
                 if fx > -40:
                     pygame.draw.ellipse(screen, (255, 248, 238), (fx, fy, 30 - i * 2, 7), 2)
         screen.blit(self.boat, (bx, by))
-        seat_x, seat_y = bx + 24, by - 4 + int(3 * math.sin(t * 5))
+        sit_bob = int(3 * math.sin(t * 5))
+        draw_hero_in_boat(screen, self.boat, self.hero_sit, bx, by, sit_bob)
         wave = int(8 * math.sin(t * 9)) if 3.0 < t < 5.0 else 0
-        screen.blit(self.hero_sit, (seat_x, seat_y), (0, 0, 48, 52))
         if wave:   # saluda con la mano
-            pygame.draw.rect(screen, (250, 208, 170), (seat_x + 40, seat_y + 6 + wave, 9, 9))
-        screen.blit(self.boat, (bx, by), (0, 14 * SCALE, self.boat.get_width(), 10 * SCALE))
+            pygame.draw.rect(screen, (250, 208, 170), (bx + SEAT_DX + 40, by + SEAT_DY + sit_bob + 6 + wave, 9, 9))
 
         for b in self.bubbles:
             pygame.draw.circle(screen, (235, 250, 255), (int(b[0]), int(b[1])), b[2], 2)

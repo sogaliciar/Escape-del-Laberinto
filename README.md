@@ -1,6 +1,6 @@
-# Escape del laberinto
+# Harvest & Haunts
 
-Proyecto final de **Inteligencia Artificial** (UNAM, Facultad de Ingeniería).
+Proyecto final de **Inteligencia Artificial** (UNAM, Facultad de Ingeniería): *Escape del laberinto*.
 
 Videojuego por turnos en Python con interfaz gráfica en Pygame. El jugador controla a un aventurero
 (o aventurera) que debe cruzar un tablero de 10×10 desde la entrada (1, 1) hasta la salida (10, 10)

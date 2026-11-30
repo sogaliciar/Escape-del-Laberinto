@@ -11,7 +11,7 @@ from interfaz import ui
 class Game:
     def __init__(self):
         pygame.init()
-        pygame.display.set_caption("Tres Laberintos")
+        pygame.display.set_caption("Harvest & Haunts")
         try:
             self.screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.SCALED | pygame.RESIZABLE)
         except pygame.error:
