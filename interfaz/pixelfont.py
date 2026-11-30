@@ -153,7 +153,9 @@ def _glyph_pixels(ch, bold):
         w = len(g[0])
         pts = [(x, y + HEAD) for y, row in enumerate(g) for x, c in enumerate(row) if c == "#"]
     if bold:                                    # engrosa 1 px a la derecha
-        pts = list(set(pts) | {(x + 1, y) for x, y in pts})
+        # sin rellenar los huecos de 1 px (si no, la "m" o la "w" se vuelven un bloque)
+        base = set(pts)
+        pts = list(base | {(x + 1, y) for x, y in base if (x + 2, y) not in base})
         w += 1
     return w, pts
 
