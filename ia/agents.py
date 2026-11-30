@@ -16,6 +16,9 @@ from .astar import AStarAgent
 # Importar agente Minimax
 from .minimax import MiniMaxAgent
 
+# Importar agente basado en conocimiento
+from ia.knowledge_base import KnowledgeBasedAgent
+
 
 class EnemyAgent:
 
@@ -42,7 +45,7 @@ class StillAgent(EnemyAgent):
 AGENTS = {
     1: AStarAgent,
     2: MiniMaxAgent,
-    3: StillAgent,
+    3: KnowledgeBasedAgent,
 }
 
 
