@@ -11,8 +11,7 @@ cada uno con un agente distinto.
 | 2 | La mina | Esqueleto | Minimax con poda alfa-beta |
 | 3 | La playa | Tritón | Agente basado en conocimiento |
 
-> **Estado actual:** la interfaz gráfica está terminada. Los agentes todavía son `StillAgent`
-> (se quedan quietos). Falta implementar los algoritmos en `ia/`.
+
 
 ## Cómo ejecutar
 
