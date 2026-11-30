@@ -82,4 +82,4 @@ _(pendiente: completar con integrantes y responsabilidades)_
 
 - Etapa 1: interfaz gráfica en Pygame (arte pixel art original, 3 niveles, selección de
   personaje, cinemática final).
-- Etapa 2: implementar A*, minimax con poda α-β y agente basado en conocimiento. _(pendiente)_
+- Etapa 2: implementar A*, minimax con poda α-β y agente basado en conocimiento. _(terminado)_
